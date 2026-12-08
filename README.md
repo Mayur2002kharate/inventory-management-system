@@ -13,7 +13,7 @@ opens the deployed website.
 ## Academic Information
 
 | Student | Kharate Mayur Mahendra |
-| University | Amity University Online |
+ | University | Amity University Online |
 | Enrollment Number | A9922524002227(el) |
 | Course | Bachelor of Computer Applications in Data Analytics |
 | Academic Year | 2024-2026 |
