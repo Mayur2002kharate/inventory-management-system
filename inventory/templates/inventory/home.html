@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory Management System</title>
+    <style>
+        :root { color-scheme: dark; font-family: Inter, Segoe UI, sans-serif; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: #0b1220; color: #e5eefc; }
+        .shell { width: 100%; max-width: 1100px; margin: auto; padding: 48px 24px; }
+        nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 90px; }
+        .brand { display: flex; gap: 12px; align-items: center; font-weight: 700; font-size: 18px; }
+        .logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #2563eb; }
+        nav a, .button { color: #dbeafe; text-decoration: none; margin-left: 24px; }
+        .button { background: #2563eb; padding: 11px 18px; border-radius: 8px; }
+        .eyebrow { color: #60a5fa; text-transform: uppercase; letter-spacing: 2px; font-size: 12px; font-weight: 700; }
+        h1 { max-width: 720px; margin: 14px 0; font-size: clamp(42px, 7vw, 76px); line-height: 1.02; }
+        .intro { max-width: 650px; color: #9fb0c9; font-size: 19px; line-height: 1.6; }
+        .actions { margin: 32px 0 70px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+        .card { padding: 22px; background: #111c30; border: 1px solid #223252; border-radius: 14px; }
+        .card h2 { margin: 0 0 8px; font-size: 17px; }
+        .card p { margin: 0; color: #93a4bd; line-height: 1.5; font-size: 14px; }
+        footer { margin-top: 38px; padding: 18px 0 0; border-top: 1px solid #223252; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #93a4bd; font-size: 13px; }
+        footer a { margin: 0; padding: 0; background: transparent; color: #93c5fd; font-weight: 700; text-decoration: none; }
+        footer a:hover { color: #ffffff; text-decoration: underline; }
+        @media (max-width: 620px) {
+            .shell { padding: 24px 16px; }
+            nav { margin-bottom: 55px; gap: 12px; }
+            .brand { font-size: 16px; }
+            nav .button { margin-left: 0; display: inline-block; text-align: center; }
+            h1 { font-size: clamp(38px, 14vw, 56px); }
+            .intro { font-size: 17px; }
+            .actions { margin-bottom: 48px; }
+            .actions .button { display: block; text-align: center; }
+            .cards { grid-template-columns: 1fr; }
+            footer { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <nav>
+            <div class="brand"><span class="logo">▦</span> Inventory Manager</div>
+            <div>
+                {% if user.is_authenticated %}
+                <a class="button" href="{% url 'dashboard' %}">Open dashboard</a>
+                {% else %}
+                <a class="button" href="/login/">Login / Register</a>
+                {% endif %}
+            </div>
+        </nav>
+        <main>
+            <div class="eyebrow">Inventory control center</div>
+            <h1>Know what you have. Move it with confidence.</h1>
+            <p class="intro">Manage products, suppliers, customers, stock movements, sales, and purchases from one reliable system.</p>
+            <div class="actions">
+                {% if user.is_authenticated %}
+                <a class="button" href="{% url 'dashboard' %}">Open dashboard</a>
+                {% else %}
+                <a class="button" href="/login/">Open inventory</a>
+                {% endif %}
+            </div>
+            <section class="cards">
+                <article class="card"><h2>Products</h2><p>Maintain products, categories, units, reorder levels, and suppliers.</p></article>
+                <article class="card"><h2>Stock tracking</h2><p>Record stock in, stock out, and adjustments with validation.</p></article>
+                <article class="card"><h2>Stock overview</h2><p>Review current quantities and identify products that need attention.</p></article>
+                <article class="card"><h2>Reports</h2><p>See stock totals, low-stock products, and business activity.</p></article>
+            </section>
+        </main>
+        <footer>
+            <span>&copy; {% now "Y" %} Inventory Manager</span>
+            <span>
+                <a href="https://www.linkedin.com/in/mayur-kharate-17240a396" target="_blank" rel="noopener noreferrer">LinkedIn - Mayur Kharate</a>
+                &nbsp;|&nbsp;
+                <a href="https://wa.me/919326154471" target="_blank" rel="noopener noreferrer">WhatsApp: +91 93261 54471</a>
+            </span>
+        </footer>
+    </div>
+</body>
+</html>

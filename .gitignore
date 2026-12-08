@@ -1,8 +1,5 @@
 .venv/
 __pycache__/
 *.py[cod]
-db.sqlite3
-*.sqlite3
-.env
-UserName & Password.txt
 staticfiles/
+UserName & Password.txt

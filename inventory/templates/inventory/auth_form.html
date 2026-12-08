@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | Inventory Manager</title>
+    <style>
+        :root { color-scheme: dark; font-family: Inter, Segoe UI, sans-serif; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; background: #0b1220; color: #e5eefc; }
+        .auth-shell { width: min(460px, calc(100% - 32px)); overflow: hidden; background: #111c30; border: 1px solid #223252; border-radius: 16px; }
+        .switcher { display: grid; grid-template-columns: 1fr 1fr; padding: 8px; background: #0f192b; }
+        .switcher button { padding: 12px; border: 0; border-radius: 10px; background: transparent; color: #93a4bd; font: inherit; cursor: pointer; }
+        .switcher button.active { background: #2563eb; color: white; }
+        .slider { display: flex; width: 200%; transition: transform .35s ease; }
+        .panel { width: 50%; padding: 30px; }
+        h1 { margin: 0 0 24px; } label { display: block; margin: 16px 0 7px; color: #bfdbfe; font-weight: 600; }
+        input { width: 100%; padding: 11px; border: 1px solid #33496e; border-radius: 8px; background: #0b1220; color: #e5eefc; font: inherit; }
+        .helptext { color: #93a4bd; font-size: 13px; line-height: 1.5; } .errorlist { color: #fca5a5; padding-left: 18px; }
+        .submit, .home { display: inline-block; margin-top: 24px; padding: 11px 18px; border: 0; border-radius: 8px; color: white; text-decoration: none; font: inherit; }
+        .submit { background: #2563eb; cursor: pointer; } .home { margin-left: 8px; background: #33496e; }
+        .auth-footer { width: min(460px, 100%); display: flex; justify-content: space-between; gap: 12px; color: #93a4bd; font-size: 12px; }
+        .auth-footer a { color: #93c5fd; text-decoration: none; }
+        .auth-footer a:hover { color: #ffffff; text-decoration: underline; }
+        @media (max-width: 520px) {
+            body { justify-content: flex-start; padding-top: 24px; }
+            .auth-shell { width: 100%; }
+            .auth-footer { flex-direction: column; align-items: center; text-align: center; }
+            .panel { padding: 20px 16px 24px; }
+            h1 { font-size: 28px; }
+            .submit, .home { width: 100%; margin-left: 0; text-align: center; }
+            .home { margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="auth-shell">
+        <div class="switcher">
+            <button type="button" class="{% if title == 'Login' %}active{% endif %}" data-panel="login">Login</button>
+            <button type="button" class="{% if title == 'Register' %}active{% endif %}" data-panel="register">Register</button>
+        </div>
+        <div class="slider" id="auth-slider" style="{% if title == 'Register' %}transform: translateX(-50%);{% endif %}">
+            <section class="panel">
+                <h1>Login</h1>
+                <form method="post" action="/login/">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    {% if title == "Login" %}
+                        {% for field in form %}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}
+                        {% endfor %}
+                    {% else %}
+                        {% for field in login_form %}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                        {% endfor %}
+                    {% endif %}
+                    <button class="submit" type="submit">Login</button>
+                    <a class="home" href="/forgot-password/">Forgot password?</a>
+                </form>
+            </section>
+            <section class="panel">
+                <h1>Register</h1>
+                <form method="post" action="/register/">
+                    {% csrf_token %}
+                    {% if title == "Register" %}
+                        {{ form.non_field_errors }}
+                        {% for field in form %}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}
+                            {% if field.help_text %}<div class="helptext">{{ field.help_text|safe }}</div>{% endif %}
+                        {% endfor %}
+                    {% else %}
+                        {% for field in register_form %}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                            {% if field.help_text %}<div class="helptext">{{ field.help_text|safe }}</div>{% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    <button class="submit" type="submit">Register</button>
+                    <a class="home" href="/">Home</a>
+                </form>
+            </section>
+        </div>
+    </main>
+    <footer class="auth-footer">
+        <span>&copy; {% now "Y" %} Inventory Manager</span>
+        <span>
+            <a href="https://www.linkedin.com/in/mayur-kharate-17240a396" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            &nbsp;|&nbsp;
+            <a href="https://wa.me/919326154471" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </span>
+    </footer>
+    <script>
+        const slider = document.getElementById("auth-slider");
+        const buttons = document.querySelectorAll(".switcher button");
+        buttons.forEach((button) => button.addEventListener("click", () => {
+            const register = button.dataset.panel === "register";
+            slider.style.transform = register ? "translateX(-50%)" : "translateX(0)";
+            buttons.forEach((item) => item.classList.toggle("active", item === button));
+        }));
+    </script>
+</body>
+</html>

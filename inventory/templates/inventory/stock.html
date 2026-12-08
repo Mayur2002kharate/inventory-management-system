@@ -1,0 +1,186 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Current Stock | Inventory Manager</title>
+    <style>
+        :root { color-scheme: dark; font-family: Inter, Segoe UI, sans-serif; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: #0b1220; color: #e5eefc; }
+        .shell { width: 100%; max-width: 1180px; margin: auto; padding: 32px 24px 60px; }
+        main, .table-wrap, .filters { min-width: 0; }
+        nav { min-height: 42px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
+        .brand { min-height: 42px; }
+        .nav-links { display: flex; align-items: center; gap: 2px; }
+        .nav-links a { height: 42px; min-width: 82px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 6px; border: 1px solid transparent; border-radius: 8px; white-space: nowrap; }
+        .nav-links a.active {
+            border-color: transparent;
+            background: transparent;
+            color: #ffffff;
+            font-weight: 800;
+            text-decoration: underline;
+            text-decoration-color: #60a5fa;
+            text-underline-offset: 6px;
+            transform: none;
+            box-shadow: none;
+            animation: none;
+        }
+        .nav-links a:hover { border-color: #33496e; background: #111c30; }
+        .brand { display: flex; gap: 12px; align-items: center; font-weight: 700; font-size: 18px; }
+        .logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #2563eb; }
+        nav a { color: #bfdbfe; text-decoration: none; }
+        .nav-links form { height: 42px; margin: 0; display: flex; }
+        .sign-out { width: 82px; height: 42px; padding: 0 10px; border: 0; border-radius: 0; background: transparent; color: #f87171; font: inherit; cursor: pointer; }
+        .sign-out:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 6px; }
+        h1 { margin: 0 0 8px; font-size: 42px; }
+        .intro { color: #9fb0c9; margin: 0 0 30px; }
+        .filters { display: flex; gap: 12px; align-items: center; margin-bottom: 22px; }
+        .filters label { color: #bfdbfe; font-size: 14px; font-weight: 600; }
+        .filters select { min-width: 220px; padding: 11px 14px; border: 1px solid #33496e; border-radius: 8px; background: #111c30; color: #e5eefc; font: inherit; }
+        .filters input { min-width: 220px; padding: 11px 14px; border: 1px solid #33496e; border-radius: 8px; background: #111c30; color: #e5eefc; font: inherit; }
+        .filters button { padding: 11px 16px; border: 0; border-radius: 8px; background: #2563eb; color: white; font: inherit; cursor: pointer; }
+        .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+        .summary-card { padding: 16px 18px; background: #111c30; border: 1px solid #223252; border-radius: 12px; }
+        .summary-card strong { display: block; margin-top: 5px; font-size: 24px; }
+        .summary-card span { color: #93a4bd; font-size: 13px; }
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 18px; }
+        .pagination a { color: #bfdbfe; text-decoration: none; padding: 8px 12px; border: 1px solid #33496e; border-radius: 8px; }
+        .pagination span { color: #93a4bd; }
+        .table-wrap { overflow-x: auto; background: #111c30; border: 1px solid #223252; border-radius: 14px; }
+        table { width: 100%; border-collapse: collapse; min-width: 780px; }
+        th, td { padding: 16px 18px; text-align: left; border-bottom: 1px solid #223252; }
+        th { color: #93a4bd; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        tr:last-child td { border-bottom: 0; }
+        .quantity { font-size: 18px; font-weight: 700; }
+        .out { color: #f87171; font-weight: 700; }
+        .low { color: #fbbf24; }
+        .ok { color: #34d399; }
+        .empty { color: #93a4bd; text-align: center; padding: 48px; }
+        footer { margin-top: 38px; padding: 18px 0 0; border-top: 1px solid #223252; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #93a4bd; font-size: 13px; }
+        footer a { color: #93c5fd; font-weight: 700; text-decoration: none; }
+        footer a:hover { color: #ffffff; text-decoration: underline; }
+        @media (max-width: 620px) {
+            .shell { padding: 18px 12px 36px; }
+            nav { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 28px; }
+            .nav-links { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+            .nav-links a { min-height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid #223252; border-radius: 8px; background: #111c30; text-align: center; font-size: 14px; }
+            .nav-links form { width: 100%; }
+            .sign-out { width: 100%; min-height: 42px; }
+            h1 { font-size: 34px; }
+            .filters { align-items: stretch; flex-direction: column; }
+            .filters select, .filters input { width: 100%; min-width: 0; }
+            .summary { grid-template-columns: 1fr; }
+            footer { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <nav>
+            <div class="brand"><span class="logo">▦</span> Inventory Manager</div>
+            <div class="nav-links">
+                {% if user.is_staff %}
+                <a href="/admin/" class="{% if request.path|slice:':7' == '/admin/' %}active{% endif %}">Admin</a>
+                {% endif %}
+                <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="{% url 'stock' %}" class="{% if request.resolver_match.url_name == 'stock' %}active{% endif %}">Stock</a>
+                <a href="{% url 'ledger' %}" class="{% if request.resolver_match.url_name == 'ledger' %}active{% endif %}">Ledger</a>
+                <a href="{% url 'movement' %}" class="{% if request.resolver_match.url_name == 'movement' or request.resolver_match.url_name == 'inward' or request.resolver_match.url_name == 'outward' %}active{% endif %}">Stock movement</a>
+                <form method="post" action="/logout/">
+                    {% csrf_token %}
+                    <button class="sign-out" type="submit">Sign out</button>
+                </form>
+            </div>
+        </nav>
+        <main>
+            <h1>Current Stock</h1>
+            <p class="intro">View the available quantity of every active product.</p>
+            <section class="summary" aria-label="Stock summary">
+                <div class="summary-card"><span>Active products</span><strong>{{ product_count }}</strong></div>
+                <div class="summary-card"><span>Low stock</span><strong class="low">{{ low_stock_count }}</strong></div>
+                <div class="summary-card"><span>Out of stock</span><strong class="out">{{ out_of_stock_count }}</strong></div>
+            </section>
+            <form class="filters" method="get">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+                <label for="search">Search</label>
+                <input id="search" name="search" value="{{ search }}" placeholder="Product, HSN, or category">
+                <button type="submit">Filter</button>
+            </form>
+            <div class="table-wrap">
+                {% if products %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Available quantity</th>
+                            <th>Reorder level</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                {% if product.image %}
+                                <span style="display: block; position: relative; width: 64px; height: 64px; overflow: hidden; border-radius: 10px;">
+                                    <img class="stock-crop-image" src="{{ product.image_url }}" alt="{{ product.name }}" width="64" height="64" data-crop-x="{{ product.image_crop_x }}" data-crop-y="{{ product.image_crop_y }}" data-crop-zoom="{{ product.image_crop_zoom }}" style="position: absolute;">
+                                </span>
+                                {% else %}
+                                <span style="display: grid; place-items: center; width: 64px; height: 64px; border-radius: 10px; background: #223252; color: #93a4bd;">No image</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ product.name }}</strong></td>
+                            <td>{{ product.category.name }}</td>
+                            <td class="quantity">{{ product.quantity }} {{ product.unit }}</td>
+                            <td>{{ product.reorder_level }} {{ product.unit }}</td>
+                            <td>
+                                {% if product.quantity == 0 %}
+                                <span class="out">Out of stock</span>
+                                {% elif product.quantity <= product.reorder_level %}
+                                <span class="low">Low stock</span>
+                                {% else %}
+                                <span class="ok">In stock</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty">No active products have been added yet. Add products from the Admin page.</div>
+                {% endif %}
+            </div>
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="pagination" aria-label="Stock pages">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&category={{ selected_category }}&search={{ search|urlencode }}">Previous</a>
+                {% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&category={{ selected_category }}&search={{ search|urlencode }}">Next</a>
+                {% endif %}
+            </nav>
+            {% endif %}
+        </main>
+        <footer>
+            <span>&copy; {% now "Y" %} Inventory Manager</span>
+            <span>
+                <a href="https://www.linkedin.com/in/mayur-kharate-17240a396" target="_blank" rel="noopener noreferrer">LinkedIn - Mayur Kharate</a>
+                &nbsp;|&nbsp;
+                <a href="https://wa.me/919326154471" target="_blank" rel="noopener noreferrer">WhatsApp: +91 93261 54471</a>
+            </span>
+        </footer>
+    </div>
+    <script src="{% static 'inventory/js/stock_image_crop.js' %}" defer></script>
+</body>
+</html>

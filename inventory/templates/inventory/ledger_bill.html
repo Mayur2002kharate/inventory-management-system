@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ document_title }} | Inventory Manager</title>
+    <style>
+        :root { font-family: Arial, Helvetica, sans-serif; color: #172033; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #e8edf4; }
+        .shell { max-width: 1050px; margin: auto; padding: 28px 18px; }
+        .bill { background: #fff; border: 1px solid #cbd5e1; padding: 30px; }
+        .bill-heading { display: flex; justify-content: space-between; gap: 20px; border-bottom: 2px solid #172033; padding-bottom: 18px; }
+        .company-block { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+        .company-logo { width: 82px; max-height: 72px; object-fit: contain; }
+        .company-copy { min-width: 0; overflow-wrap: anywhere; }
+        .company-copy h1 { margin: 0 0 6px; font-size: 23px; }
+        .company-copy p { margin: 4px 0; font-size: 12px; }
+        .bill-title { text-align: right; flex-shrink: 0; }
+        .bill-title h2 { margin: 0 0 12px; font-size: 22px; text-transform: uppercase; }
+        .bill-title p { margin: 5px 0; font-size: 13px; }
+        .party-info { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+        .party-card { min-width: 0; border: 1px solid #94a3b8; padding: 12px; overflow-wrap: anywhere; }
+        .party-card h2 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid #cbd5e1; font-size: 12px; text-transform: uppercase; }
+        .party-card p { margin: 4px 0; font-size: 12px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px 7px; border: 1px solid #94a3b8; text-align: left; font-size: 11px; }
+        th { background: #f1f5f9; font-size: 10px; text-transform: uppercase; }
+        .number { text-align: right; white-space: nowrap; }
+        .center { text-align: center; }
+        .totals { width: min(100%, 350px); margin: 14px 0 0 auto; border-collapse: collapse; }
+        .totals td { padding: 7px 10px; }
+        .totals tr:last-child { font-weight: 700; background: #f1f5f9; }
+        .missing-rate { color: #9a3412; }
+        .invoice-note { margin: 10px 0; color: #9a3412; font-size: 12px; }
+        .invoice-summary.has-bank-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 350px); align-items: start; gap: 18px; margin-top: 14px; }
+        .invoice-summary.has-bank-details .bank-block { margin-top: 0; }
+        .invoice-summary.has-bank-details .totals { width: 100%; margin: 0; }
+        .bank-block { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin-top: 20px; padding: 12px; border: 1px solid #94a3b8; }
+        .bank-block.has-qr { grid-template-columns: minmax(0, 1fr) 130px; align-items: start; }
+        .bank-block h2 { grid-column: 1 / -1; margin: 0; font-size: 12px; text-transform: uppercase; }
+        .bank-details { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 0; }
+        .bank-block.has-qr .bank-details { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+        .bank-row { display: grid; grid-template-columns: minmax(90px, .7fr) minmax(0, 1fr); gap: 8px; padding: 5px 0; border-bottom: 1px solid #e2e8f0; }
+        .bank-row dt { color: #475569; font-size: 10px; font-weight: 700; }
+        .bank-row dd { margin: 0; overflow-wrap: anywhere; font-size: 12px; font-variant-numeric: tabular-nums; }
+        .bank-qr { grid-column: 2; grid-row: 2; justify-self: center; text-align: center; }
+        .bank-qr img { display: block; width: 100px; height: 100px; object-fit: contain; }
+        .bank-qr p { margin: 5px 0 0; font-size: 10px; font-weight: 700; }
+        .declaration h2 { margin: 0 0 7px; font-size: 12px; text-transform: uppercase; }
+        .declaration p { margin: 4px 0; font-size: 11px; }
+        .quotation-notes { margin: 0; padding-left: 18px; }
+        .quotation-notes li { margin: 4px 0; font-size: 11px; }
+        .invoice-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+        .declaration { font-size: 11px; }
+        .signature { display: flex; min-height: 90px; flex-direction: column; justify-content: space-between; align-items: flex-end; text-align: right; font-size: 11px; }
+        .signature-image { display: block; max-width: 180px; max-height: 65px; object-fit: contain; margin: auto 0 2px auto; }
+        .actions { display: flex; gap: 10px; margin-top: 20px; }
+        .button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 9px 15px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+        .button:hover { background: #1d4ed8; }
+        @media (max-width: 650px) {
+            .shell { padding: 10px; }
+            .bill { padding: 16px 12px; }
+            .bill-heading { flex-direction: column; }
+            .bill-title { text-align: left; }
+            .company-block { flex-direction: column; }
+            .party-info, .invoice-footer { grid-template-columns: 1fr; }
+            .invoice-summary.has-bank-details { grid-template-columns: 1fr; }
+            .invoice-summary.has-bank-details .totals { margin: 0 0 0 auto; }
+            .bank-block, .bank-block.has-qr, .bank-details { grid-template-columns: 1fr; }
+            .bank-block.has-qr .bank-details, .bank-qr { grid-column: 1; }
+            .bank-qr { grid-row: auto; justify-self: start; }
+            .actions, .button { width: 100%; }
+        }
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            body { background: #fff; }
+            .shell { max-width: none; padding: 0; }
+            .bill { border: 0; padding: 0; }
+            .actions { display: none; }
+            .table-wrap { overflow: visible; }
+            .bank-block, .invoice-footer { break-inside: avoid; page-break-inside: avoid; }
+            th, td { padding: 6px 5px; font-size: 9px; }
+            th { font-size: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <article class="bill">
+            <header class="bill-heading">
+                <div class="company-block">
+                    {% if company_details and company_details.logo_url %}
+                    <img class="company-logo" src="{{ company_details.logo_url }}" alt="{{ company_details.company_name }} logo">
+                    {% endif %}
+                    <div class="company-copy">
+                        {% if company_details %}
+                        <h1>{{ company_details.company_name|default:"Company" }}</h1>
+                        {% if company_details.address %}<p>{{ company_details.address|linebreaksbr }}</p>{% endif %}
+                        {% if company_details.gst_number %}<p><strong>GSTIN:</strong> {{ company_details.gst_number }}</p>{% endif %}
+                        {% if company_details.state_name %}<p><strong>State:</strong> {{ company_details.state_name }}</p>{% endif %}
+                        {% if company_details.phone %}<p><strong>Phone:</strong> {{ company_details.phone }}</p>{% endif %}
+                        {% if company_details.email %}<p><strong>Email:</strong> {{ company_details.email }}</p>{% endif %}
+                        {% else %}
+                        <h1>Company details not configured</h1>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="bill-title">
+                    <h2>{{ document_title }}</h2>
+                    <p><strong>Invoice No.:</strong> {{ reference }}</p>
+                    <p><strong>Date:</strong> {{ date|date:"d M Y" }}</p>
+                </div>
+            </header>
+
+            <section class="party-info">
+                {% if bill_type == "Outward" %}
+                <div class="party-card">
+                    <h2>Bill To</h2>
+                    {% if party %}
+                    <p><strong>{{ party.name }}</strong></p>
+                    {% if party.billing_address %}<p>{{ party.billing_address|linebreaksbr }}</p>{% endif %}
+                    {% if party.gst_number %}<p><strong>GSTIN:</strong> {{ party.gst_number }}</p>{% endif %}
+                    {% if party.state_name %}<p><strong>State:</strong> {{ party.state_name }}</p>{% endif %}
+                    {% if party.phone %}<p><strong>Phone:</strong> {{ party.phone }}</p>{% endif %}
+                    {% if party.email %}<p><strong>Email:</strong> {{ party.email }}</p>{% endif %}
+                    {% else %}<p>Customer details not recorded.</p>{% endif %}
+                </div>
+                <div class="party-card">
+                    <h2>Ship To</h2>
+                    {% if party and party.shipping_address %}
+                    <p><strong>{{ party.name }}</strong></p>
+                    <p>{{ party.shipping_address|linebreaksbr }}</p>
+                    {% elif party and party.billing_address %}
+                    <p><strong>{{ party.name }}</strong></p>
+                    <p>{{ party.billing_address|linebreaksbr }}</p>
+                    {% else %}<p>Shipping address not provided.</p>{% endif %}
+                </div>
+                {% else %}
+                <div class="party-card">
+                    <h2>Supplier</h2>
+                    {% if party %}
+                    <p><strong>{{ party.name }}</strong></p>
+                    {% if party.address %}<p>{{ party.address|linebreaksbr }}</p>{% endif %}
+                    {% if party.gst_number %}<p><strong>GSTIN:</strong> {{ party.gst_number }}</p>{% endif %}
+                    {% if party.phone %}<p><strong>Phone:</strong> {{ party.phone }}</p>{% endif %}
+                    {% if party.email %}<p><strong>Email:</strong> {{ party.email }}</p>{% endif %}
+                    {% else %}<p>Supplier details not recorded.</p>{% endif %}
+                </div>
+                {% endif %}
+            </section>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="center">No.</th>
+                            <th>Product / Description</th>
+                            {% if bill_type == "Outward" %}<th>HSN/SAC</th>{% else %}<th>Category</th>{% endif %}
+                            <th class="number">Qty</th>
+                            <th>Unit</th>
+                            {% if bill_type == "Outward" %}
+                            <th class="number">Rate</th>
+                            <th class="number">Taxable Value</th>
+                            {% if tax_mode == "CGST/SGST" %}
+                            <th class="number">CGST % / Amount</th>
+                            <th class="number">SGST % / Amount</th>
+                            {% elif tax_mode == "IGST" %}
+                            <th class="number">IGST % / Amount</th>
+                            {% else %}
+                            <th class="center">GST %</th>
+                            <th class="number">GST Amount</th>
+                            {% endif %}
+                            <th class="number">Total</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td class="center">{{ forloop.counter }}</td>
+                            <td>
+                                {{ item.product.name }}
+                                {% if item.description %}<div>{{ item.description|linebreaksbr }}</div>{% endif %}
+                            </td>
+                            {% if bill_type == "Outward" %}<td>{{ item.product.hsn_code|default:"—" }}</td>{% else %}<td>{{ item.category.name }}</td>{% endif %}
+                            <td class="number">{{ item.quantity }}</td>
+                            <td>{{ item.product.unit }}</td>
+                            {% if bill_type == "Outward" %}
+                            {% if item.unit_price is not None and item.gst_percent is not None %}
+                            <td class="number">&#8377; {{ item.unit_price|floatformat:2 }}</td>
+                            <td class="number">&#8377; {{ item.taxable_amount|floatformat:2 }}</td>
+                            {% if tax_mode == "CGST/SGST" %}
+                            <td class="number">{{ item.cgst_percent|floatformat:"-2" }}% / &#8377; {{ item.cgst_amount|floatformat:2 }}</td>
+                            <td class="number">{{ item.sgst_percent|floatformat:"-2" }}% / &#8377; {{ item.sgst_amount|floatformat:2 }}</td>
+                            {% elif tax_mode == "IGST" %}
+                            <td class="number">{{ item.igst_percent|floatformat:"-2" }}% / &#8377; {{ item.igst_amount|floatformat:2 }}</td>
+                            {% else %}
+                            <td class="center">{{ item.gst_percent }}%</td>
+                            <td class="number">&#8377; {{ item.igst_amount|floatformat:2 }}</td>
+                            {% endif %}
+                            <td class="number">&#8377; {{ item.line_total|floatformat:2 }}</td>
+                            {% else %}
+                            <td colspan="{% if tax_mode == 'IGST' %}4{% else %}5{% endif %}" class="missing-rate">Rate/GST not recorded</td>
+                            {% endif %}
+                            {% endif %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            {% if bill_type == "Outward" %}
+                            <td colspan="{% if tax_mode == 'IGST' %}9{% else %}10{% endif %}" class="center">No items are recorded on this bill.</td>
+                            {% else %}
+                            <td colspan="5" class="center">No items are recorded on this bill.</td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if bill_type == "Outward" %}
+            <div class="invoice-summary{% if company_details.bank_name or company_details.bank_account_number or company_details.bank_ifsc or company_details.bank_branch or company_details.payment_qr_image_url %} has-bank-details{% endif %}">
+                {% if company_details.bank_name or company_details.bank_account_number or company_details.bank_ifsc or company_details.bank_branch or company_details.payment_qr_image_url %}
+                <section class="bank-block{% if company_details.payment_qr_image_url %} has-qr{% endif %}">
+                    <h2>Bank Details</h2>
+                    <dl class="bank-details">
+                        {% if company_details.bank_name %}
+                        <div class="bank-row"><dt>Bank Name</dt><dd>{{ company_details.bank_name }}</dd></div>
+                        {% endif %}
+                        {% if company_details.bank_account_number %}
+                        <div class="bank-row"><dt>Account No.</dt><dd>{{ company_details.bank_account_number }}</dd></div>
+                        {% endif %}
+                        {% if company_details.bank_ifsc %}
+                        <div class="bank-row"><dt>IFSC</dt><dd>{{ company_details.bank_ifsc }}</dd></div>
+                        {% endif %}
+                        {% if company_details.bank_branch %}
+                        <div class="bank-row"><dt>Branch</dt><dd>{{ company_details.bank_branch }}</dd></div>
+                        {% endif %}
+                    </dl>
+                    {% if company_details.payment_qr_image_url %}
+                    <div class="bank-qr">
+                        <img src="{{ company_details.payment_qr_image_url }}" alt="Payment QR code">
+                        <p>Scan to Pay</p>
+                    </div>
+                    {% endif %}
+                </section>
+                {% endif %}
+
+                {% if invoice_totals %}
+                <table class="totals">
+                    <tbody>
+                        <tr><td>Taxable Amount</td><td class="number">&#8377; {{ invoice_totals.taxable|floatformat:2 }}</td></tr>
+                        {% if tax_mode == "CGST/SGST" %}
+                        <tr><td>CGST</td><td class="number">&#8377; {{ invoice_totals.cgst|floatformat:2 }}</td></tr>
+                        <tr><td>SGST</td><td class="number">&#8377; {{ invoice_totals.sgst|floatformat:2 }}</td></tr>
+                        {% elif tax_mode == "IGST" %}
+                        <tr><td>IGST</td><td class="number">&#8377; {{ invoice_totals.igst|floatformat:2 }}</td></tr>
+                        {% else %}
+                        <tr><td>GST</td><td class="number">&#8377; {{ invoice_totals.igst|floatformat:2 }}</td></tr>
+                        {% endif %}
+                        <tr><td>Invoice Total</td><td class="number">&#8377; {{ invoice_totals.grand_total|floatformat:2 }}</td></tr>
+                    </tbody>
+                </table>
+                {% endif %}
+            </div>
+            {% if not invoice_totals %}
+            <p class="invoice-note">Invoice totals are unavailable because a rate or GST rate was not recorded for every item.</p>
+            {% endif %}
+
+                <footer class="invoice-footer">
+                    <div class="declaration">
+                        {% if document_type == "tax_invoice" %}
+                        <h2>Notice</h2>
+                        <ul class="quotation-notes">
+                            <li>यह Delivery Note केवल माल डिलीवरी के लिए है</li>
+                            <li>यह Tax Invoice नहीं है</li>
+                            <li>डिलीवरी के समय माल जांच लें</li>
+                            <li>24 घंटे बाद कोई शिकायत मान्य नहीं होगी</li>
+                        </ul>
+                        {% elif document_type == "quotation" %}
+                        <h2>Notice</h2>
+                        <ul class="quotation-notes">
+                            <li>Prices valid for 7 days / रेट 7 दिन के लिए मान्य</li>
+                            <li>GST &amp; transport extra / GST और ट्रांसपोर्ट अलग से</li>
+                            <li>No return after sale / बिक्री के बाद माल वापस नहीं लिया जाएगा</li>
+                        </ul>
+                        {% elif document_type == "proforma_invoice" %}
+                        <h2>Notice</h2>
+                        <ul class="quotation-notes">
+                            <li>यह Proforma Invoice केवल payment collection के लिए है</li>
+                            <li>यह Tax Invoice नहीं है</li>
+                            <li>Prices valid for 7 days | GST extra | No return after sale</li>
+                        </ul>
+                        {% endif %}
+                    </div>
+                    <div class="signature">
+                        <strong>For {{ company_details.company_name|default:"Company" }}</strong>
+                        {% if company_details.authorized_signatory %}
+                        <strong>{{ company_details.authorized_signatory }}</strong>
+                        {% endif %}
+                        {% if company_details.signature_image_url %}
+                        <img class="signature-image" src="{{ company_details.signature_image_url }}" alt="Signature of {{ company_details.authorized_signatory|default:'authorized signatory' }}">
+                        {% endif %}
+                        <span>Authorized Signatory</span>
+                    </div>
+                </footer>
+            {% endif %}
+
+            <div class="actions">
+                <button class="button" id="print-bill" type="button">Print {{ document_title }}</button>
+                <a class="button" href="{% url 'ledger' %}">Back to Ledger</a>
+            </div>
+        </article>
+    </main>
+    <script>
+        document.getElementById("print-bill").addEventListener("click", () => window.print());
+    </script>
+</body>
+</html>

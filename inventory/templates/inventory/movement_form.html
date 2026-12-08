@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | Inventory Manager</title>
+    <style>
+        :root { color-scheme: dark; font-family: Inter, Segoe UI, sans-serif; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: #0b1220; color: #e5eefc; }
+        .shell { width: 100%; max-width: 1050px; margin: auto; padding: 32px 24px 60px; }
+        main, .panel, .document-fields, .item-row { min-width: 0; }
+        nav { min-height: 42px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
+        .brand { min-height: 42px; }
+        .nav-links { display: flex; align-items: center; gap: 2px; }
+        .nav-links a { height: 42px; min-width: 82px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 6px; border: 1px solid transparent; border-radius: 8px; white-space: nowrap; }
+        .nav-links a.active {
+            border-color: transparent;
+            background: transparent;
+            color: #ffffff;
+            font-weight: 800;
+            text-decoration: underline;
+            text-decoration-color: #60a5fa;
+            text-underline-offset: 6px;
+            transform: none;
+            box-shadow: none;
+            animation: none;
+        }
+        .nav-links a:hover { border-color: #33496e; background: #111c30; }
+        .brand { display: flex; gap: 12px; align-items: center; font-weight: 700; font-size: 18px; }
+        .logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #2563eb; }
+        nav a { color: #bfdbfe; text-decoration: none; }
+        .nav-links form { height: 42px; margin: 0; display: flex; }
+        .sign-out { width: 82px; height: 42px; padding: 0 10px; border: 0; border-radius: 0; background: transparent; color: #f87171; font: inherit; cursor: pointer; }
+        .sign-out:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 6px; }
+        h1 { margin: 0 0 8px; font-size: 42px; } .intro { color: #9fb0c9; margin: 0 0 30px; }
+        .panel { padding: 24px; background: #111c30; border: 1px solid #223252; border-radius: 14px; margin-bottom: 18px; }
+        .document-fields, .item-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        label { display: block; margin-bottom: 7px; color: #bfdbfe; font-weight: 600; }
+        input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #33496e; border-radius: 8px; background: #0b1220; color: #e5eefc; font: inherit; }
+        .item-row { align-items: end; padding: 16px 0; border-bottom: 1px solid #223252; }
+        .item-row:last-of-type { border-bottom: 0; } .errorlist { color: #fca5a5; margin: 6px 0 0; padding-left: 18px; }
+        .form-errors { color: #fca5a5; margin-bottom: 18px; } .actions { display: flex; gap: 12px; }
+        .button { display: inline-block; padding: 12px 18px; border: 0; border-radius: 8px; color: white; text-decoration: none; font: inherit; cursor: pointer; background: #2563eb; }
+        .secondary { background: #33496e; } .add-row { margin-top: 16px; background: #166534; }
+        .empty-row { color: #93a4bd; }
+        .movement-toggle { display: flex; position: relative; width: fit-content; margin-bottom: 20px; padding: 4px; border: 1px solid #33496e; border-radius: 999px; background: #111c30; }
+        .movement-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+        .movement-toggle label { z-index: 1; min-width: 100px; margin: 0; padding: 9px 14px; border-radius: 999px; color: #93a4bd; text-align: center; cursor: pointer; transition: color .2s ease; }
+        .movement-toggle::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #16a34a; transition: transform .2s ease, background .2s ease; }
+        .movement-toggle:has(#movement-outward:checked)::before { transform: translateX(100%); background: #d97706; }
+        .movement-toggle label:has(input:checked) { color: #ffffff; }
+        .movement-toggle:has(input:focus-visible) { outline: 2px solid #93c5fd; outline-offset: 2px; }
+        footer { margin-top: 38px; padding: 18px 0 0; border-top: 1px solid #223252; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #93a4bd; font-size: 13px; }
+        footer a { color: #93c5fd; font-weight: 700; text-decoration: none; }
+        footer a:hover { color: #ffffff; text-decoration: underline; }
+        @media (max-width: 700px) {
+            .shell { padding: 18px 12px 36px; }
+            .document-fields, .item-row { grid-template-columns: 1fr; }
+            nav { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 28px; }
+            .nav-links { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+            .nav-links a { min-height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid #223252; border-radius: 8px; background: #111c30; text-align: center; }
+            .nav-links form { width: 100%; }
+            .sign-out { width: 100%; min-height: 42px; }
+            h1 { font-size: 34px; }
+            .panel { padding: 16px; }
+            .movement-toggle { width: 100%; }
+            .movement-toggle label { flex: 1; }
+            .actions { flex-direction: column; }
+            .button, .actions .button { width: 100%; text-align: center; }
+            footer { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <nav>
+            <div class="brand"><span class="logo">▦</span> Inventory Manager</div>
+            <div class="nav-links">
+                {% if user.is_staff %}
+                <a href="/admin/" class="{% if request.path|slice:':7' == '/admin/' %}active{% endif %}">Admin</a>
+                {% endif %}
+                <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="{% url 'stock' %}" class="{% if request.resolver_match.url_name == 'stock' %}active{% endif %}">Stock</a>
+                <a href="{% url 'ledger' %}" class="{% if request.resolver_match.url_name == 'ledger' %}active{% endif %}">Ledger</a>
+                <a href="{% url 'movement' %}" class="{% if request.resolver_match.url_name == 'movement' or request.resolver_match.url_name == 'inward' or request.resolver_match.url_name == 'outward' %}active{% endif %}">Stock movement</a>
+                <form method="post" action="/logout/"><button class="sign-out" type="submit">{% csrf_token %}Sign out</button></form>
+            </div>
+        </nav>
+        <main>
+            <h1>{{ title }}</h1>
+            <p class="intro">{{ description }}</p>
+            <form id="movement-switch" method="get" action="{% url 'movement' %}">
+                <div class="movement-toggle" role="radiogroup" aria-label="Movement type">
+                    <label for="movement-inward">
+                        <input id="movement-inward" type="radio" name="direction" value="inward" {% if is_inward %}checked{% endif %}>
+                        Inward
+                    </label>
+                    <label for="movement-outward">
+                        <input id="movement-outward" type="radio" name="direction" value="outward" {% if not is_inward %}checked{% endif %}>
+                        Outward
+                    </label>
+                </div>
+            </form>
+            <form method="post" action="{% url 'movement' %}" id="movement-form">
+                {% csrf_token %}
+                <input type="hidden" name="direction" value="{{ direction }}">
+                {% if form.non_field_errors or formset.non_form_errors %}
+                <div class="form-errors">{{ form.non_field_errors }}{{ formset.non_form_errors }}</div>
+                {% endif %}
+                <section class="panel">
+                    <div class="document-fields">
+                        {% for field in form %}
+                        <div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+                        {% endfor %}
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2>Items</h2>
+                    {{ formset.management_form }}
+                    <div id="items">
+                        {% for item_form in formset %}
+                        <div class="item-row">
+                            {% for field in item_form.hidden_fields %}{{ field }}{% endfor %}
+                            {% for field in item_form.visible_fields %}
+                            <div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button class="button add-row" type="button" id="add-item">Add another item</button>
+                </section>
+                <div class="actions">
+                    <button class="button" type="submit">Save {{ title }}</button>
+                    <a class="button secondary" href="{% url 'ledger' %}">Cancel</a>
+                </div>
+            </form>
+        </main>
+        <footer>
+            <span>&copy; {% now "Y" %} Inventory Manager</span>
+            <span>
+                <a href="https://www.linkedin.com/in/mayur-kharate-17240a396" target="_blank" rel="noopener noreferrer">LinkedIn - Mayur Kharate</a>
+                &nbsp;|&nbsp;
+                <a href="https://wa.me/919326154471" target="_blank" rel="noopener noreferrer">WhatsApp: +91 93261 54471</a>
+            </span>
+        </footer>
+    </div>
+    {{ product_category_map|json_script:"product-category-map" }}
+    <script>
+        document.querySelectorAll("#movement-switch input").forEach((input) => {
+            input.addEventListener("change", () => document.getElementById("movement-switch").submit());
+        });
+
+        const total = document.getElementById("id_items-TOTAL_FORMS");
+        const items = document.getElementById("items");
+        const productCategories = JSON.parse(document.getElementById("product-category-map").textContent);
+        const inwardCategory = document.getElementById("id_category");
+        const updateInwardRows = () => {
+            if (!inwardCategory) return;
+            const categoryId = inwardCategory.value;
+            items.querySelectorAll(".item-row").forEach((row) => {
+                const categoryField = row.querySelector('input[name$="-category"]');
+                const productField = row.querySelector('select[name$="-product"]');
+                if (categoryField) categoryField.value = categoryId;
+                if (!productField) return;
+                Array.from(productField.options).forEach((option) => {
+                    if (!option.value) return;
+                    const belongsToCategory = !categoryId || String(productCategories[option.value]) === categoryId;
+                    option.hidden = !belongsToCategory;
+                    option.disabled = !belongsToCategory;
+                });
+                if (productField.value && String(productCategories[productField.value]) !== categoryId) {
+                    productField.value = "";
+                }
+            });
+        };
+        if (inwardCategory) {
+            inwardCategory.addEventListener("change", updateInwardRows);
+            updateInwardRows();
+        }
+        document.getElementById("add-item").addEventListener("click", () => {
+            const index = Number(total.value);
+            const template = items.querySelector(".item-row").cloneNode(true);
+            template.querySelectorAll("input, select").forEach((field) => {
+                field.name = field.name.replace(/-\d+-/, `-${index}-`);
+                field.id = field.id.replace(/-\d+-/, `-${index}-`);
+                field.value = "";
+            });
+            template.querySelectorAll("label").forEach((label) => {
+                label.htmlFor = label.htmlFor.replace(/-\d+-/, `-${index}-`);
+            });
+            template.querySelectorAll(".errorlist").forEach((errors) => errors.remove());
+            items.appendChild(template);
+            total.value = index + 1;
+            updateInwardRows();
+        });
+    </script>
+</body>
+</html>
